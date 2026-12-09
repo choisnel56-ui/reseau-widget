@@ -1,0 +1,33 @@
+# Widget Réseau
+
+Widget de bureau pour Windows qui affiche le **trafic réseau en direct** : débit en réception et en envoi, graphique des 60 dernières secondes, latence, et applications connectées.
+
+![Widget Réseau](docs/screenshots/reseau.png)
+
+## Fonctions
+
+- Débit en réception et en envoi, en Mbit/s ou en Mo/s.
+- Graphique des 60 dernières secondes, avec le pic atteint.
+- Latence, mesurée par une connexion TCP vers `1.1.1.1:443`.
+- Nombre de connexions et applications les plus connectées.
+- Choix de la carte réseau.
+- Toujours au premier plan, si vous le voulez. On le déplace à la souris. Clic droit : unité, carte réseau, premier plan, ouvrir [Sonde Réseau](https://github.com/choisnel56-ui/SondeReseau) pour une analyse détaillée, réduire, quitter.
+
+Les réglages sont enregistrés dans `%APPDATA%\ReseauWidget\settings.json`.
+
+## Prérequis
+
+- Windows 10 ou 11, avec Windows PowerShell 5.1 (présent par défaut).
+- Facultatif : pour le menu « Ouvrir Sonde Réseau », le dossier `SondeReseau` placé à côté du dossier du widget.
+
+## Utilisation
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ReseauWidget.ps1
+```
+
+**Lancement automatique à l'ouverture de session :** créez un raccourci avec cette commande dans le dossier Démarrage. Pour l'ouvrir, faites `Win+R`, tapez `shell:startup`, puis validez.
+
+## Technologies
+
+- PowerShell 5.1 + WPF (XAML)

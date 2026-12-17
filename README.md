@@ -28,6 +28,7 @@ Widget de bureau qui affiche le **trafic réseau en direct** : débit en récept
 | Applications connectées | ✅ | ✅ (programmes du système regroupés sous « système ») |
 | Choix de la carte réseau | ✅ | ✅ |
 | Ouvrir Sonde Réseau depuis le menu | ✅ | — (utiliser [SondeReseau](https://github.com/choisnel56-ui/SondeReseau) directement) |
+| Largeur réglable en tirant le bord droit, largeur retenue | ✅ | ✅ |
 | Opacité réglable | — | ✅ |
 | Démarrage automatique depuis le clic droit | — (raccourci dans `shell:startup`) | ✅ |
 
@@ -41,6 +42,7 @@ Widget de bureau qui affiche le **trafic réseau en direct** : débit en récept
 - Nombre de connexions et applications les plus connectées.
 - Choix de la carte réseau.
 - Toujours au premier plan, si vous le voulez. On le déplace à la souris. Clic droit : unité, carte réseau, premier plan, ouvrir [Sonde Réseau](https://github.com/choisnel56-ui/SondeReseau) pour une analyse détaillée, réduire, quitter.
+- Largeur réglable : tirez le bord droit du widget avec la souris (le texte garde sa taille). La largeur est retenue.
 
 Les réglages sont enregistrés dans `%APPDATA%\ReseauWidget\settings.json`.
 

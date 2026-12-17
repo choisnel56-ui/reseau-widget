@@ -5,7 +5,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 $cfgDir  = Join-Path $env:APPDATA 'ReseauWidget'
 $cfgFile = Join-Path $cfgDir 'settings.json'
-$cfg = [pscustomobject]@{ unit = 'bits'; nic = ''; left = -1; top = -1; topmost = $true }
+$cfg = [pscustomobject]@{ unit = 'bits'; nic = ''; left = -1; top = -1; topmost = $true; width = 0 }
 if (Test-Path $cfgFile) { try { $s = Get-Content $cfgFile -Raw | ConvertFrom-Json; foreach ($p in $s.PSObject.Properties) { $cfg.$($p.Name) = $p.Value } } catch {} }
 function Save-Cfg { try { if (-not (Test-Path $cfgDir)) { New-Item -ItemType Directory $cfgDir | Out-Null }; $cfg | ConvertTo-Json | Set-Content $cfgFile -Encoding UTF8 } catch {} }
 function Log($m) { try { if (-not (Test-Path $cfgDir)) { New-Item -ItemType Directory $cfgDir | Out-Null }; Add-Content (Join-Path $cfgDir 'error.log') "$(Get-Date -Format s) $m" } catch {} }
@@ -14,7 +14,7 @@ $sondeBat = Join-Path (Split-Path $PSScriptRoot -Parent) 'SondeReseau\Lancer Son
 
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        Title="Réseau" Width="326" Height="211" WindowStyle="None" AllowsTransparency="True"
+        Title="Réseau" Width="280" Height="211" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True">
   <Border CornerRadius="6" Background="#B80C0A0B" BorderBrush="#99E3242B" BorderThickness="1" Padding="14,10,14,10" Margin="8">
     <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55" Color="#E3242B"/></Border.Effect>
@@ -237,6 +237,21 @@ $n.mSonde.Add_Click({ Start-Process -FilePath $sondeBat -WorkingDirectory (Split
 $n.mQuit.Add_Click({ $win.Close() })
 # Enregistre la position à la fermeture (quelle que soit la façon de fermer)
 $win.Add_Closing({ if ($win.WindowState -eq 'Normal') { $cfg.left = $win.Left; $cfg.top = $win.Top } else { $cfg.left = $win.RestoreBounds.Left; $cfg.top = $win.RestoreBounds.Top }; Save-Cfg })
+
+# Largeur réglable : tirer le bord droit du widget (le texte garde sa taille)
+$wMin = 250; $wMax = 480
+if ([double]$cfg.width -ge $wMin -and [double]$cfg.width -le $wMax) { $win.Width = [double]$cfg.width }
+$grip = [Windows.Markup.XamlReader]::Parse(@'
+<Thumb xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="8" HorizontalAlignment="Right" Margin="0,14,4,14" Cursor="SizeWE">
+  <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#01000000"/></ControlTemplate></Thumb.Template>
+</Thumb>
+'@)
+$root = $win.Content; $win.Content = $null
+$wrap = New-Object Windows.Controls.Grid
+[void]$wrap.Children.Add($root); [void]$wrap.Children.Add($grip)
+$win.Content = $wrap
+$grip.Add_DragDelta({ param($s, $e) $win.Width = [math]::Min($wMax, [math]::Max($wMin, $win.Width + $e.HorizontalChange)) })
+$grip.Add_DragCompleted({ $cfg.width = [math]::Round($win.Width); Save-Cfg })
 
 # Réduire : bouton dans la barre des tâches seulement pendant que le widget est réduit
 function Minimize-Widget { $win.ShowInTaskbar = $true; $win.WindowState = 'Minimized' }

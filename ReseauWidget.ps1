@@ -1,6 +1,6 @@
 ﻿# Widget de bureau : trafic réseau en direct (débit, graphique 60 s, latence, applications connectées).
 # Toujours au premier plan, déplaçable. Clic droit : unités, carte réseau, premier plan, Sonde Réseau, quitter.
-param([string]$Snapshot)   # -Snapshot fichier.png : capture d'écran du widget après 10 s puis fermeture (test)
+param([string]$Snapshot)   # -Snapshot fichier.png : capture d'écran du widget après 45 s puis fermeture (test)
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 $cfgDir  = Join-Path $env:APPDATA 'ReseauWidget'
@@ -272,9 +272,10 @@ $win.Add_ContentRendered({ Use-Nic; Sample; Measure-Ping; Update-Apps; $timer.St
 
 if ($Snapshot) {
   $snap = New-Object Windows.Threading.DispatcherTimer
-  $snap.Interval = [TimeSpan]::FromSeconds(10)
+  $snap.Interval = [TimeSpan]::FromSeconds(45)
   $snap.Add_Tick({
     $snap.Stop()
+    $root.Background = (New-Object Windows.Media.BrushConverter).ConvertFromString('#FF0C0A0B'); $win.UpdateLayout()   # fond opaque pour l'image (le widget est translucide)
     $el = $win.Content
     $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]($el.ActualWidth * 2)), ([int]($el.ActualHeight * 2)), 192, 192, ([Windows.Media.PixelFormats]::Pbgra32)
     $bmp.Render($el)
